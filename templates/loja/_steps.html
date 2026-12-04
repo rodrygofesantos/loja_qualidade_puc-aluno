@@ -1,0 +1,5 @@
+<ol class="steps" aria-label="Etapas da compra">
+  <li {% if step == 1 %}aria-current="step" class="is-current"{% elif step > 1 %}class="is-done"{% endif %}><span>1</span> Carrinho</li>
+  <li {% if step == 2 %}aria-current="step" class="is-current"{% elif step > 2 %}class="is-done"{% endif %}><span>2</span> Checkout</li>
+  <li {% if step == 3 %}aria-current="step" class="is-current"{% endif %}><span>3</span> Pedido</li>
+</ol>

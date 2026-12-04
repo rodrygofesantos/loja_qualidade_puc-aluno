@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% load money store static %}
+{% block title %}Carrinho · Loja Qualidade{% endblock %}
+{% block content %}
+{% include "loja/_store_nav.html" %}
+{% include "loja/_steps.html" with step=1 %}
+<h1>Seu carrinho</h1>
+<p class="lead">Confira os itens, ajuste as quantidades e aplique um cupom antes de seguir.</p>
+{% if cart_error %}<div class="alert alert-error" role="alert"><strong>Não foi possível calcular o carrinho.</strong> {{ cart_error }} Ajuste a quantidade ou remova o item para continuar.</div>{% endif %}
+{% if cart.items.exists %}
+<div class="cart-layout">
+  <section aria-label="Itens do carrinho" class="cart-items">
+  {% for item in cart.items.all %}
+    <article class="cart-item">
+      <img src="{{ item.product|product_image }}" alt="" width="96" height="72" loading="lazy">
+      <div class="cart-item-info">
+        <h2>{{ item.product.name }}</h2>
+        <p class="muted small">{{ item.product.sku }} · {{ item.product.price_cents|brl_cents }} cada</p>
+        <form class="qty-row" method="post" action="{% url 'loja:cart_update' item.pk %}">{% csrf_token %}
+          <label class="sr-only" for="q-{{ item.pk }}">Quantidade de {{ item.product.name }}</label>
+          <input id="q-{{ item.pk }}" type="number" min="1" step="1" name="quantity" value="{{ item.quantity }}" inputmode="numeric">
+          <button class="button button-secondary" type="submit">Atualizar</button>
+        </form>
+      </div>
+      <div class="cart-item-side">
+        <p class="price">{{ item|line_total|brl_cents }}</p>
+        <form method="post" action="{% url 'loja:cart_remove' item.pk %}">{% csrf_token %}<button class="link-button" type="submit" aria-label="Remover {{ item.product.name }} do carrinho">Remover</button></form>
+      </div>
+    </article>
+  {% endfor %}
+  </section>
+  <aside class="cart-summary" aria-label="Resumo do pedido">
+    <h2>Resumo</h2>
+    <form method="post" action="{% url 'loja:coupon_apply' %}" class="coupon-form">{% csrf_token %}
+      <label for="coupon">Cupom de desconto</label>
+      <div class="qty-row"><input id="coupon" name="code" value="{{ cart.coupon_code }}" placeholder="Ex.: PUC20" autocomplete="off"><button class="button button-secondary" type="submit">Aplicar</button></div>
+      <p class="small muted">Cupons de teste: PUC20, FIXO15 e EXPIRADO10.</p>
+    </form>
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd>{{ totals.subtotal_cents|brl_cents }}</dd></div>
+      <div><dt>Desconto</dt><dd>− {{ totals.discount_cents|brl_cents }}</dd></div>
+      <div class="total"><dt>Total</dt><dd>{{ totals.total_cents|brl_cents }}</dd></div>
+    </dl>
+    <a class="button button-block" href="{% url 'loja:checkout' %}">Ir ao checkout</a>
+    <a class="small" href="{% url 'loja:catalog' %}">← Continuar comprando</a>
+    <p class="small muted">Revisão do carrinho: {{ cart.revision }}</p>
+  </aside>
+</div>
+{% else %}
+<div class="empty-state">
+  <img src="{% static 'img/produtos/generico.svg' %}" alt="" width="200" height="150">
+  <h2>Seu carrinho está vazio</h2>
+  <p>Escolha um produto no catálogo para começar.</p>
+  <a class="button" href="{% url 'loja:catalog' %}">Ver produtos</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Comece aqui · Loja Qualidade{% endblock %}
+{% block head %}<script src="{% static 'js/guide.js' %}" defer></script>{% endblock %}
+{% block content %}
+<div class="guide" data-guide>
+
+<header class="guide-hero">
+  <p class="eyebrow">Projeto Final · Engenharia de Qualidade com IA e Análise de Dados</p>
+  <h1>Você é a pessoa que decide se a release sai.</h1>
+  <p class="lead">Três candidatos a release de uma loja virtual esperam a sua decisão. Em cerca de 3h45 você vai investigar dados, testar com apoio de IA, medir e recomendar, <strong>com evidências</strong>. Leia esta página uma vez (10 min) antes de começar.</p>
+  <div class="guide-facts">
+    <div><span>Valor</span><strong>40 pontos</strong></div>
+    <div><span>Execução</span><strong>10/12/2026</strong></div>
+    <div><span>Prazo de entrega</span><strong>17/12, 23h59</strong></div>
+    <div><span>Canal</span><strong>Canvas</strong></div>
+  </div>
+  <p class="guide-cta">
+    {% if user.is_authenticated %}
+      <a class="button" href="#roteiro">Ir ao roteiro</a>
+      <a class="button button-secondary" href="{% url 'laboratorio:overview' %}">Abrir a visão geral</a>
+    {% else %}
+      <a class="button" href="{% url 'login' %}">Entrar no laboratório</a>
+      <a class="button button-secondary" href="#roteiro">Ver o roteiro</a>
+    {% endif %}
+  </p>
+</header>
+
+<nav class="guide-toc" aria-label="Neste guia">
+  <a href="#objetivo">Objetivo</a><a href="#como">Como pensar</a><a href="#atribuicao">Minha atribuição</a><a href="#roteiro">Roteiro</a><a href="#comandos">Comandos</a><a href="#entrega">Entrega</a><a href="#nota">Avaliação</a><a href="#regras">Regras</a><a href="#ajuda">Ajuda</a>
+</nav>
+
+<section id="objetivo" class="guide-section" aria-labelledby="h-objetivo">
+  <h2 id="h-objetivo">1. O que se pretende com o exercício</h2>
+  <p>Na prática, ninguém libera software por intuição. Equipes decidem com dados, testes e regras objetivas, e cada vez mais com IA ajudando. O que se avalia aqui é o seu <strong>julgamento de engenharia</strong>: saber o que as evidências provam, o que não provam e quando desconfiar, inclusive da IA.</p>
+  <h3>Ao final você será capaz de:</h3>
+  <ul class="objective-list">
+    {% for verb, text, crit in objectives %}<li><strong>{{ verb }}</strong> {{ text }} <span class="tag">{{ crit }}</span></li>{% endfor %}
+  </ul>
+  <h3>A lógica do exercício</h3>
+  <ol class="pipeline" aria-label="Fluxo do exercício">
+    {% for name, desc in pipeline %}<li><strong>{{ name }}</strong><span>{{ desc }}</span></li>{% endfor %}
+  </ol>
+  <p class="small muted">Cada fonte de evidência responde a uma pergunta diferente. Nenhuma sozinha basta: a decisão boa as combina e admite o que ainda não se sabe.</p>
+</section>
+
+<section id="como" class="guide-section" aria-labelledby="h-como">
+  <h2 id="h-como">2. Como pensar durante o exercício</h2>
+  <div class="card-grid">
+    {% for title, text in principles %}<article class="guide-card"><h3>{{ title }}</h3><p>{{ text }}</p></article>{% endfor %}
+  </div>
+  <h3>Exemplo resolvido: derivar o esperado do requisito</h3>
+  <div class="worked">
+    <p><strong>Requisito inventado só para este exemplo:</strong> “Pedidos acima de R$ 100,00 têm frete grátis; até R$ 100,00 o frete é R$ 12,00.”</p>
+    <table><thead><tr><th scope="col">Entrada</th><th scope="col">Esperado (do requisito)</th><th scope="col">Por quê</th></tr></thead><tbody>
+      <tr><td>subtotal 10001 centavos</td><td>frete 0</td><td>“acima de” 10000</td></tr>
+      <tr><td>subtotal 10000 centavos</td><td>frete 1200</td><td>exatamente 10000 não é “acima”: o limite é um caso de <strong>fronteira</strong></td></tr>
+    </tbody></table>
+    <p class="small">Repare: o esperado foi escrito <strong>sem executar nada</strong>, lendo só o requisito. Se você executasse primeiro e copiasse a saída, o teste jamais acusaria um erro.</p>
+  </div>
+  <h3>Técnicas de estudo que funcionam</h3>
+  <ul class="technique-list">
+    {% for title, text in techniques %}<li><strong>{{ title }}.</strong> {{ text }}</li>{% endfor %}
+  </ul>
+</section>
+
+<section id="atribuicao" class="guide-section" aria-labelledby="h-atribuicao">
+  <h2 id="h-atribuicao">Minha atribuição: requisitos e módulo</h2>
+  <p>Cada aluno tem <strong>2 requisitos</strong> (para os dois casos de teste com IA, etapa 4) e <strong>1 módulo</strong> (para as quatro leituras de dados, etapa 2). Eles são calculados a partir da sua matrícula, sem sorteio. Digite a sua para ver:</p>
+  <form method="get" action="#atribuicao" class="assign-form">
+    <label for="matricula">Matrícula</label>
+    <div class="qty-row"><input id="matricula" name="matricula" value="{{ lookup.matricula|default:'' }}" inputmode="numeric" autocomplete="off" required aria-describedby="assign-help"><button class="button" type="submit">Ver minha atribuição</button></div>
+    <p id="assign-help" class="small muted">Nada é gravado: a conta é feita na hora. Você também pode conferir pelo terminal: <code>PY tools/validar_entrega.py --atribuicao SUA_MATRICULA</code>.</p>
+  </form>
+  {% if lookup.error %}<div class="alert alert-error" role="alert">{{ lookup.error }}</div>{% elif lookup %}
+  <div class="assign-result" role="status">
+    <p class="small muted">Matrícula {{ lookup.matricula }}</p>
+    <ul class="assign-reqs">{% for rid, text in lookup.requirements %}<li><strong>{{ rid }}</strong>{% if text %}<span>{{ text }}</span>{% endif %}</li>{% endfor %}</ul>
+    <p><strong>Módulo das quatro leituras:</strong> <span class="tag">{{ lookup.module }}</span></p>
+    <p class="small muted">Registre os dois requisitos e o módulo em <code>entrega/00_identificacao.md</code>. Usar a atribuição de outro aluno compromete os critérios 2 e 4.</p>
+  </div>{% endif %}
+</section>
+
+<section id="roteiro" class="guide-section" aria-labelledby="h-roteiro">
+  <div class="guide-section-head">
+    <h2 id="h-roteiro">3. Roteiro em 10 etapas</h2>
+    <p class="small muted">Tempo total estimado: 3h45. Marque as etapas que concluir; o seu progresso fica salvo só neste navegador.</p>
+  </div>
+  <div class="progress-wrap" role="status" aria-live="polite"><div class="progress-bar" aria-hidden="true"><span data-progress-fill></span></div><p data-progress-text>0 de {{ steps|length }} etapas concluídas</p></div>
+  <p class="small"><strong>Git:</strong> faça um commit ao final de cada etapa (<code>git add -A</code> e <code>git commit -m "etapa N: o que fez"</code>). São obrigatórios pelo menos 5 commits.</p>
+
+  <ol class="step-list">
+  {% for s in steps %}
+    <li class="step" id="etapa-{{ s.num }}">
+      <details {% if s.num == 0 %}open{% endif %}>
+        <summary>
+          <span class="step-num" aria-hidden="true">{{ s.num }}</span>
+          <span class="step-title"><strong>{{ s.title }}</strong><small>{{ s.time }} · {{ s.criterion }}</small></span>
+        </summary>
+        <div class="step-body">
+          <p class="step-goal"><strong>Objetivo:</strong> {{ s.goal }}</p>
+          <p class="step-label">O que fazer</p>
+          <ol class="step-do">{% for item in s.do %}<li>{{ item|safe }}</li>{% endfor %}</ol>
+          <p><strong>Entregável:</strong> {{ s.deliver|safe }}</p>
+          <aside class="think" aria-label="Pause e pense"><strong>Pause e pense.</strong> {{ s.think }}</aside>
+          <p class="small muted"><strong>Dica:</strong> {{ s.tip }}</p>
+          <div class="step-actions">
+            {% if s.link and user.is_authenticated %}<a class="button button-secondary" href="{% url s.link %}">Abrir a tela desta etapa</a>{% endif %}
+            <label class="check"><input type="checkbox" data-step-check="{{ s.num }}"> Etapa concluída</label>
+          </div>
+        </div>
+      </details>
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+
+<section id="comandos" class="guide-section" aria-labelledby="h-comandos">
+  <h2 id="h-comandos">4. Comandos de referência</h2>
+  <p><code>PY</code> é o seu Python: <code>py -3.13</code> (ou 3.14 / 3.12) no Windows; <code>python3</code> no macOS/Linux. Abra o terminal <strong>dentro da pasta do laboratório</strong>.</p>
+  <ul class="cmd-list">
+    {% for label, cmd in commands %}<li><span>{{ label }}</span><code>{{ cmd }}</code><button class="button button-secondary" type="button" data-copy="{{ cmd }}">Copiar</button></li>{% endfor %}
+  </ul>
+</section>
+
+<section id="entrega" class="guide-section" aria-labelledby="h-entrega">
+  <h2 id="h-entrega">5. O que entregar</h2>
+  <p>Um único arquivo, <code>PF-&lt;matrícula&gt;-&lt;sobrenome&gt;.zip</code>, com a pasta <code>entrega/</code>. Use a lista como conferência final (fica salva neste navegador).</p>
+  <ul class="checklist">
+    {% for f in deliverables %}<li><label class="check"><input type="checkbox" data-deliv="{{ forloop.counter }}"> <code>{{ f }}</code></label></li>{% endfor %}
+  </ul>
+  <p class="small muted">Não inclua <code>.venv</code>, <code>db.sqlite3</code>, <code>.local/</code> nem o código do laboratório. O validador (<code>tools/validar_entrega.py</code>) confere formato, não dá nota.</p>
+  <table class="late"><caption class="sr-only">Descontos por atraso</caption><thead><tr><th scope="col">Quando</th><th scope="col">Efeito</th></tr></thead><tbody>
+    <tr><td>Até 17/12, 23h59</td><td>sem desconto</td></tr><tr><td>Até 18/12, 23h59</td><td>−10%</td></tr><tr><td>Até 19/12, 23h59</td><td>−20%</td></tr><tr><td>Até 20/12, 23h59</td><td>−30%</td></tr><tr><td>Depois</td><td>nota zero</td></tr>
+  </tbody></table>
+</section>
+
+<section id="nota" class="guide-section" aria-labelledby="h-nota">
+  <h2 id="h-nota">6. Como você será avaliado</h2>
+  <table><thead><tr><th scope="col">#</th><th scope="col">Critério</th><th scope="col">Pontos</th></tr></thead><tbody>
+    {% for n, name, pts in criteria %}<tr><td>{{ n }}</td><td>{{ name }}</td><td>{{ pts }}</td></tr>{% endfor %}
+    <tr class="total"><td></td><td><strong>Total</strong></td><td><strong>40,0</strong></td></tr>
+  </tbody></table>
+  <p>Os níveis (pleno, parcial, insuficiente) e as definições oficiais de cada indicador estão na <strong>RUBRICA.md</strong>. Leia-a antes de escrever e releia antes de entregar.</p>
+</section>
+
+<section id="regras" class="guide-section" aria-labelledby="h-regras">
+  <h2 id="h-regras">7. Regras importantes</h2>
+  <div class="card-grid">
+    <article class="guide-card"><h3>Trabalho individual</h3><p>Mesmo cenário para todos, mas requisitos, módulo e identificadores são seus. Entregas copiadas ou evidências editadas são detectadas.</p></article>
+    <article class="guide-card"><h3>IA é permitida, e declarada</h3><p>Declare ferramenta, versão, data/hora, prompt, resposta bruta e o que você verificou. O raciocínio da decisão e da reflexão ética deve ser seu.</p></article>
+    <article class="guide-card"><h3>Dados e privacidade</h3><p>Tudo é fictício e local. Nunca envie dado pessoal real (seu ou de terceiros) à IA.</p></article>
+    <article class="guide-card"><h3>Arguição oral</h3><p>A correção pode incluir uma conversa curta sobre a sua entrega. Faça o que você consiga explicar.</p></article>
+  </div>
+</section>
+
+<section id="ajuda" class="guide-section" aria-labelledby="h-ajuda">
+  <h2 id="h-ajuda">8. Travou? Comece por aqui</h2>
+  <details class="faq"><summary>O laboratório não abre ou a instalação falhou</summary><p>Rode <code>PY setup_lab.py doctor</code> e leia as seções 12 e 11 do <strong>AVALIACAO.md</strong> (solução de problemas e política de falha de instalação).</p></details>
+  <details class="faq"><summary>Não sei o que fazer agora</summary><p>Abra a <a href="{% if user.is_authenticated %}{% url 'laboratorio:overview' %}{% else %}{% url 'login' %}{% endif %}">Visão geral</a>: ela mostra a próxima ação recomendada. O <strong>Assistente</strong> também responde perguntas sobre o resultado do Gate e as evidências que faltam.</p></details>
+  <details class="faq"><summary>Um identificador (RUN-, GATE-, DATA-) não aparece na validação</summary><p>Eles precisam vir da sua máquina e constar em <code>evidencias.json</code>. Exporte de novo as evidências e confira a grafia.</p></details>
+  <details class="faq"><summary>A IA gerou um JSON inválido</summary><p>Leia a mensagem de erro da importação, corrija o JSON conforme o schema (seção 7 do AVALIACAO.md) e importe de novo. Guarde todas as tentativas.</p></details>
+  <details class="faq"><summary>Posso editar o código do laboratório?</summary><p>Não. Você usa o aplicativo e escreve os arquivos da entrega.</p></details>
+  <p class="small muted">Documentos completos: <strong>AVALIACAO.md</strong> (passo a passo), <strong>RUBRICA.md</strong> (critérios) e <strong>docs/REQUISITOS.md</strong> (regras da loja, base do seu oráculo).</p>
+</section>
+
+</div>
+{% endblock %}

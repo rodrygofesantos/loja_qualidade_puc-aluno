@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}Relatório e decisão de release · Laboratório{% endblock %}
+{% block content %}
+<header class="report-header">
+  <div>
+    <p class="eyebrow">Síntese orientada por evidências</p>
+    <h1>Relatório e decisão de release</h1>
+    <p class="lead">Organize seu raciocínio, registre limitações e justifique uma decisão simulada. Você pode salvar mesmo com seções incompletas.</p>
+    <a class="back-link" href="{% url 'laboratorio:overview' %}">← Voltar à visão geral</a>
+  </div>
+  <section class="report-progress-card" aria-label="Progresso do relatório">
+    <span>{{ report_status }}</span>
+    <strong>{{ completion_percent }}%</strong>
+    <progress value="{{ completed_items }}" max="{{ total_items }}">{{ completion_percent }}%</progress>
+    <small>{{ completed_items }} de {{ total_items }} itens registrados</small>
+  </section>
+</header>
+
+<nav class="report-section-nav" aria-label="Seções do relatório">
+  <a href="#contexto-dados"><span>1</span> Contexto e dados</a>
+  <a href="#prioridade-evidencias"><span>2</span> Prioridade</a>
+  <a href="#decisao-release"><span>3</span> Decisão</a>
+  <a href="#uso-ia"><span>4</span> Uso de IA</a>
+  <a href="#revisao-final"><span>5</span> Revisão final</a>
+</nav>
+
+<section class="report-context" aria-labelledby="report-context-title">
+  <div class="report-context-heading">
+    <p class="section-kicker">Contexto usado neste relatório</p>
+    <h2 id="report-context-title">Confira antes de escrever</h2>
+  </div>
+  <dl class="report-context-grid">
+    <div><dt>Candidato</dt><dd>{{ candidate.name }}<small>{{ candidate.code }} · {{ candidate.code_revision }}</small></dd></div>
+    <div><dt>Cenário</dt><dd>{{ scenario.name }}<small>{{ scenario.code }} · {{ scenario.revision }}</small></dd></div>
+    <div>
+      <dt>Quality Gate</dt>
+      <dd>{% include "laboratorio/_status_badge.html" with status_class=gate_kind status_label=gate_label %}</dd>
+    </div>
+  </dl>
+  {% if latest_gate and not gate_current %}
+    <div class="inline-notice inline-notice-warning">
+      <strong>A avaliação anterior está desatualizada.</strong>
+      {% for reason in gate_stale_reasons %}{{ reason|capfirst }}{% if not forloop.last %}; {% else %}.{% endif %}{% endfor %}
+      <a href="{% url 'laboratorio:gate' %}">Executar nova avaliação</a>.
+    </div>
+  {% elif not latest_gate %}
+    <p class="source-note">O Gate ainda não foi avaliado. Ausência de avaliação não significa aprovação.</p>
+  {% endif %}
+</section>
+
+<form method="post" class="report-form" data-report-form>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <div class="report-workspace">
+    <div class="report-form-main">
+      <section class="report-form-section" id="contexto-dados" aria-labelledby="contexto-dados-title">
+        <header class="report-form-section-header">
+          <span class="report-section-number" aria-hidden="true">1</span>
+          <div><p class="section-kicker">Ponto de partida</p><h2 id="contexto-dados-title">Contexto e decisões sobre dados</h2></div>
+          {% include "laboratorio/_status_badge.html" with status_class=section_states.context_data.status status_label=section_states.context_data.label %}
+        </header>
+        {% include "laboratorio/_report_field.html" with field=form.context help_text="Descreva o objetivo da análise e o recorte que orientou sua investigação." %}
+        {% include "laboratorio/_report_field.html" with field=form.data_decision help_text="Registre o problema de qualidade encontrado, o tratamento adotado e o que permaneceu como limitação." %}
+      </section>
+
+      <section class="report-form-section" id="prioridade-evidencias" aria-labelledby="prioridade-evidencias-title">
+        <header class="report-form-section-header">
+          <span class="report-section-number" aria-hidden="true">2</span>
+          <div><p class="section-kicker">Interpretação</p><h2 id="prioridade-evidencias-title">Prioridade e evidências utilizadas</h2></div>
+          {% include "laboratorio/_status_badge.html" with status_class=section_states.priority_evidence.status status_label=section_states.priority_evidence.label %}
+        </header>
+        {% include "laboratorio/_report_field.html" with field=form.priority help_text="Explique o que deve ser investigado primeiro. Um escore alto orienta prioridade, mas não comprova causa." %}
+        {% include "laboratorio/_report_field.html" with field=form.visualization help_text="Cite a métrica ou visualização consultada e a pergunta que ela ajudou a responder." %}
+      </section>
+
+      <section class="report-form-section report-decision-section" id="decisao-release" aria-labelledby="decisao-release-title">
+        <header class="report-form-section-header">
+          <span class="report-section-number" aria-hidden="true">3</span>
+          <div><p class="section-kicker">Conclusão justificável</p><h2 id="decisao-release-title">Decisão de release e pendências</h2></div>
+          {% include "laboratorio/_status_badge.html" with status_class=section_states.decision.status status_label=section_states.decision.label %}
+        </header>
+        <div class="decision-reminder">
+          <strong>Use o resultado, não apenas a cor.</strong>
+          <span>Relacione sua decisão aos testes, à cobertura, ao risco e aos critérios do Gate. Se houver lacunas, registre-as.</span>
+        </div>
+        {% include "laboratorio/_report_field.html" with field=form.release_decision help_text="Declare se recomenda aprovar ou bloquear a release simulada, apresente os motivos e liste pendências." %}
+      </section>
+
+      <section class="report-form-section" id="uso-ia" aria-labelledby="uso-ia-title">
+        <header class="report-form-section-header">
+          <span class="report-section-number" aria-hidden="true">4</span>
+          <div><p class="section-kicker">Responsabilidade humana</p><h2 id="uso-ia-title">Uso de IA e verificações humanas</h2></div>
+          {% include "laboratorio/_status_badge.html" with status_class=section_states.ai.status status_label=section_states.ai.label %}
+        </header>
+        {% include "laboratorio/_report_field.html" with field=form.ai_tool help_text="Informe a ferramenta utilizada. Se não usou IA externa, registre “não utilizei”." %}
+        {% include "laboratorio/_report_field.html" with field=form.human_checks help_text="Liste como você verificou requisitos, entradas, resultados esperados e conclusões sugeridas." %}
+      </section>
+    </div>
+
+    <aside class="report-evidence-column" aria-label="Evidências disponíveis para consulta">
+      <section class="evidence-card">
+        <p class="section-kicker">Execução atual</p>
+        <h2>Resultados disponíveis</h2>
+        <dl class="evidence-metrics">
+          <div><dt>Executados</dt><dd>{{ tests.executed }}/{{ tests.total }}</dd></div>
+          <div><dt>Aprovados</dt><dd class="text-ok">{{ tests.passed }}</dd></div>
+          <div><dt>Reprovados</dt><dd class="text-bad">{{ tests.failed }}</dd></div>
+          <div><dt>Não executados</dt><dd class="text-warn">{{ tests.not_run }}</dd></div>
+        </dl>
+        {% if coverage %}
+          <p class="evidence-detail"><strong>Cobertura da suíte completa:</strong> {{ coverage.coverage_percent|floatformat:2 }}% · {{ coverage.coverage_lines }}/{{ coverage.coverage_considered }} linhas.</p>
+        {% else %}
+          <p class="evidence-detail">Cobertura completa compatível ainda ausente.</p>
+        {% endif %}
+        <a class="card-link" href="{% url 'laboratorio:executions' %}">Consultar execuções <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="evidence-card">
+        <p class="section-kicker">Casos adicionais</p>
+        <h2>Evidências revisadas</h2>
+        <ul class="case-evidence-list">
+          {% for item in case_evidence %}
+            <li>
+              <strong>{{ item.case.identifier }} <small>v{{ item.case.revision }}</small></strong>
+              <span>{{ item.case.requirement_id }}</span>
+              {% if item.result %}
+                <span class="status status-{{ item.result.outcome }}">{{ item.result.outcome }} · {{ item.run.run_id|truncatechars:20 }}</span>
+              {% else %}
+                <span class="status status-missing">Sem resultado compatível</span>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="empty-evidence">Nenhum caso adicional revisado. O relatório pode ser salvo, mas esta evidência continuará pendente.</li>
+          {% endfor %}
+        </ul>
+        <a class="card-link" href="{% url 'laboratorio:test_cases' %}">Revisar casos de teste <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="evidence-card evidence-source-card">
+        <p class="section-kicker">Origem dos resultados</p>
+        <p><strong>Modelo:</strong> estima risco com dados sintéticos.</p>
+        <p><strong>Testes:</strong> registram observado versus esperado.</p>
+        <p><strong>Gate:</strong> aplica critérios determinísticos versionados.</p>
+      </section>
+    </aside>
+  </div>
+
+  <section class="report-form-section report-checklist-section" id="revisao-final" aria-labelledby="revisao-final-title">
+    <header class="report-form-section-header">
+      <span class="report-section-number" aria-hidden="true">5</span>
+      <div><p class="section-kicker">Prevenção de omissões</p><h2 id="revisao-final-title">Revisão final sem pontuação</h2></div>
+      {% include "laboratorio/_status_badge.html" with status_class=section_states.checklist.status status_label=section_states.checklist.label %}
+    </header>
+    <p class="section-intro">Marque somente o que você realmente conferiu. O checklist não altera o Gate e não gera nota.</p>
+    <div class="report-checklist">
+      {% for item in checklist_items %}
+        <label class="checklist-item">
+          <input type="checkbox" name="{{ item.key }}" {% if item.checked %}checked{% endif %}>
+          <span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></span>
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="report-save-bar">
+    <div class="save-state" id="report-save-status" role="status" aria-live="polite" tabindex="-1">
+      {% if has_content %}
+        <span class="save-state-dot" aria-hidden="true"></span>
+        <span>Salvo localmente em {{ report.updated_at|date:"d/m/Y \à\s H:i" }}</span>
+      {% else %}
+        <span class="save-state-dot" aria-hidden="true"></span>
+        <span>Nenhum conteúdo salvo ainda</span>
+      {% endif %}
+    </div>
+    <div class="report-actions">
+      <button class="button" type="submit">Salvar progresso do relatório</button>
+      <a class="button button-secondary" data-report-export href="{% url 'laboratorio:report_export' 'md' %}">Exportar Markdown</a>
+      <a class="button button-secondary" data-report-export href="{% url 'laboratorio:report_export' 'html' %}" target="_blank" rel="noopener">Abrir versão imprimível</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

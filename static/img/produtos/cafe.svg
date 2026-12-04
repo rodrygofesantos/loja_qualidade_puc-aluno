@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-labelledby="t"><title id="t">Pacote de café e xícara fumegante</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf1e3"/><stop offset="1" stop-color="#f6d9b8"/></linearGradient>
+<linearGradient id="bag" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3420"/><stop offset=".5" stop-color="#7a4a2d"/><stop offset="1" stop-color="#5a3420"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#bg)"/><circle cx="400" cy="70" r="90" fill="#fff" opacity=".35"/>
+<ellipse cx="240" cy="318" rx="170" ry="16" fill="#8a5a3a" opacity=".22"/>
+<path d="M120 90 h130 l16 24 v176 q0 14 -14 14 h-134 q-14 0 -14 -14 v-176z" fill="url(#bag)"/>
+<path d="M104 114 h162" stroke="#3d2415" stroke-width="6" stroke-dasharray="3 7" opacity=".7"/>
+<rect x="124" y="150" width="118" height="104" rx="10" fill="#f9ecd6"/>
+<text x="183" y="196" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="700" fill="#5a3420">CAFÉ</text>
+<text x="183" y="222" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" letter-spacing="3" fill="#8a5a3a">DIDÁTICO</text>
+<circle cx="183" cy="240" r="4" fill="#c98b4e"/>
+<ellipse cx="350" cy="296" rx="70" ry="12" fill="#e8d2b4"/>
+<path d="M290 224 h120 v46 q0 34 -60 34 q-60 0 -60 -34z" fill="#fff"/><path d="M410 236 h14 q18 0 18 18 t-18 18 h-18" fill="none" stroke="#fff" stroke-width="10"/>
+<ellipse cx="350" cy="224" rx="60" ry="10" fill="#6b3f26"/><ellipse cx="350" cy="224" rx="48" ry="6" fill="#8a5232"/>
+<path d="M328 196 q-12 -20 0 -34 q12 -14 0 -30 M356 200 q-12 -20 0 -34 q12 -14 0 -30 M384 196 q-12 -20 0 -34 q12 -14 0 -30" fill="none" stroke="#c9a27a" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+<g fill="#6b3f26"><ellipse cx="70" cy="300" rx="14" ry="9" transform="rotate(-25 70 300)"/><ellipse cx="96" cy="312" rx="14" ry="9" transform="rotate(15 96 312)"/><ellipse cx="52" cy="322" rx="14" ry="9" transform="rotate(30 52 322)"/></g>
+</svg>

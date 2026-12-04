@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Cenários · Laboratório{% endblock %}
+{% block content %}{% include "laboratorio/_nav.html" %}<p class="eyebrow">Contexto reproduzível</p><h1>Cenários e candidatos</h1><p class="lead">A alteração vale para novas operações. Históricos permanecem associados ao cenário e à revisão originais.</p>
+<form method="post" class="card stack" style="max-width:780px">{% csrf_token %}<p><label for="candidate">Candidato analisado</label><select id="candidate" name="candidate">{% for item in candidates %}<option value="{{ item.pk }}" {% if item.pk == lab_state.candidate_id %}selected{% endif %}>{{ item.code }} — {{ item.name }} (cenário: {{ item.scenario.code }})</option>{% endfor %}</select></p><p class="small muted">O cenário da loja e do executor é definido pelo candidato escolhido e aparece entre parênteses.</p><button class="button" type="submit">Aplicar novo contexto</button></form>
+{% endblock %}
+

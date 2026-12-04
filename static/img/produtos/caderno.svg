@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-labelledby="t"><title id="t">Caderno com espiral e lápis</title>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eaf6ee"/><stop offset="1" stop-color="#cfead8"/></linearGradient></defs>
+<rect width="480" height="360" fill="url(#bg)"/><circle cx="410" cy="60" r="80" fill="#fff" opacity=".4"/>
+<ellipse cx="240" cy="320" rx="170" ry="14" fill="#2c6a4a" opacity=".2"/>
+<rect x="130" y="50" width="220" height="260" rx="14" fill="#2f8f6b"/><rect x="146" y="66" width="204" height="244" rx="10" fill="#fff"/>
+<g stroke="#cfe3d8" stroke-width="3"><path d="M170 110 h160 M170 142 h160 M170 174 h160 M170 206 h160 M170 238 h160 M170 270 h160"/></g>
+<g stroke="#2f8f6b" stroke-width="4" stroke-linecap="round" fill="none"><path d="M172 100 l10 10 l20 -22"/><path d="M172 164 l10 10 l20 -22"/></g>
+<g fill="#e9eef2" stroke="#8fa3b2" stroke-width="3"><rect x="118" y="78" width="40" height="14" rx="7"/><rect x="118" y="118" width="40" height="14" rx="7"/><rect x="118" y="158" width="40" height="14" rx="7"/><rect x="118" y="198" width="40" height="14" rx="7"/><rect x="118" y="238" width="40" height="14" rx="7"/></g>
+<g transform="rotate(32 380 200)"><rect x="366" y="100" width="28" height="180" rx="4" fill="#f2c14e"/><rect x="366" y="100" width="12" height="180" fill="#f6d57f"/><path d="M366 280 l14 34 l14 -34z" fill="#f0d5b0"/><path d="M374 300 l6 14 l6 -14z" fill="#35424d"/><rect x="366" y="86" width="28" height="18" rx="3" fill="#d9584d"/></g>
+</svg>

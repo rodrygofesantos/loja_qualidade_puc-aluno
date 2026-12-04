@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% load money store static %}
+{% block title %}Catálogo · Loja Qualidade{% endblock %}
+{% block content %}
+{% include "loja/_store_nav.html" %}
+<section class="store-hero">
+  <div class="store-hero-copy">
+    <p class="eyebrow">Loja virtual fictícia</p>
+    <h1>Tudo para estudar qualidade, <span>do café ao caderno</span></h1>
+    <p class="lead">Escolha produtos, aplique cupons e finalize um pedido simulado. Nada aqui é cobrado ou enviado.</p>
+    <ul class="trust-list">
+      <li><span aria-hidden="true">✔</span> Pagamento 100% simulado</li>
+      <li><span aria-hidden="true">✔</span> Dados fictícios e locais</li>
+      <li><span aria-hidden="true">✔</span> Estoque sempre visível</li>
+    </ul>
+  </div>
+  <img class="store-hero-art" src="{% static 'img/hero-loja.svg' %}" alt="Ilustração de uma loja com toldo listrado e prateleiras" width="640" height="360">
+</section>
+
+<form method="get" class="store-search" role="search" aria-label="Buscar produtos">
+  <label class="sr-only" for="busca">Buscar produtos</label>
+  <input id="busca" type="search" name="q" value="{{ query }}" placeholder="Buscar por nome, SKU ou descrição" autocomplete="off">
+  {% if selected_category %}<input type="hidden" name="categoria" value="{{ selected_category }}">{% endif %}
+  <button class="button" type="submit">Buscar</button>
+  {% if query or selected_category %}<a class="button button-secondary" href="{% url 'loja:catalog' %}">Limpar filtros</a>{% endif %}
+</form>
+
+<nav class="chips" aria-label="Filtrar por categoria">
+  <a class="chip" href="?{% if query %}q={{ query|urlencode }}{% endif %}" {% if not selected_category %}aria-current="true"{% endif %}>Todas</a>
+  {% for category in categories %}
+    <a class="chip" href="?categoria={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}" {% if selected_category == category.slug %}aria-current="true"{% endif %}>{{ category.name }}</a>
+  {% endfor %}
+</nav>
+
+<p class="result-count" role="status">{{ products|length }} produto{{ products|length|pluralize }}{% if query %} para “{{ query }}”{% endif %}</p>
+
+<div class="product-grid">
+{% for product in products %}
+  <article class="product-card">
+    <a class="product-media" href="{% url 'loja:product_detail' product.pk %}" tabindex="-1" aria-hidden="true">
+      <img src="{{ product|product_image }}" alt="" width="480" height="360" loading="lazy">
+    </a>
+    <div class="product-body">
+      <p class="product-tag">{{ product.category.name }}</p>
+      <h2><a href="{% url 'loja:product_detail' product.pk %}">{{ product.name }}</a></h2>
+      <p class="product-desc">{{ product.description|truncatewords:14 }}</p>
+      <div class="product-meta">
+        <p class="price">{{ product.price_cents|brl_cents }}</p>
+        <span class="stock stock-{{ product|stock_tone }}"><span class="status-dot" aria-hidden="true"></span>{{ product|stock_label }}</span>
+      </div>
+      <div class="product-actions">
+        <a class="button button-secondary" href="{% url 'loja:product_detail' product.pk %}">Ver detalhes</a>
+        <form method="post" action="{% url 'loja:cart_add' product.pk %}">{% csrf_token %}<input type="hidden" name="quantity" value="1"><button class="button" type="submit" aria-label="Adicionar {{ product.name }} ao carrinho">Adicionar</button></form>
+      </div>
+    </div>
+  </article>
+{% empty %}
+  <div class="empty-state">
+    <h2>Nenhum produto encontrado</h2>
+    <p>Não achamos resultados para essa busca. Tente outro termo ou limpe os filtros.</p>
+    <a class="button" href="{% url 'loja:catalog' %}">Ver todos os produtos</a>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

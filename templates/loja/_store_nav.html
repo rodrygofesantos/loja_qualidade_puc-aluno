@@ -1,0 +1,8 @@
+{% with current=request.resolver_match.url_name %}
+<nav class="store-nav" aria-label="Navegação da loja">
+  <a href="{% url 'loja:catalog' %}" {% if current == 'catalog' or current == 'product_detail' %}aria-current="page"{% endif %}><span aria-hidden="true">▦</span> Catálogo</a>
+  <a href="{% url 'loja:cart' %}" {% if current == 'cart' or current == 'checkout' %}aria-current="page"{% endif %}><span aria-hidden="true">🛒</span> Carrinho{% if cart_count %}<span class="cart-badge" aria-label="{{ cart_count }} item{{ cart_count|pluralize:',ns' }} no carrinho">{{ cart_count }}</span>{% endif %}</a>
+  <a href="{% url 'loja:orders' %}" {% if current == 'orders' or current == 'order_detail' %}aria-current="page"{% endif %}><span aria-hidden="true">▣</span> Pedidos</a>
+  <a href="{% url 'loja:customers' %}" {% if current == 'customers' or current == 'customer_new' or current == 'customer_edit' %}aria-current="page"{% endif %}><span aria-hidden="true">☺</span> Clientes</a>
+</nav>
+{% endwith %}

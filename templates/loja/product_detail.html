@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% load money store %}
+{% block title %}{{ product.name }} · Loja Qualidade{% endblock %}
+{% block content %}
+{% include "loja/_store_nav.html" %}
+<nav class="breadcrumb" aria-label="Você está aqui"><a href="{% url 'loja:catalog' %}">Catálogo</a><span aria-hidden="true">/</span><a href="{% url 'loja:catalog' %}?categoria={{ product.category.slug }}">{{ product.category.name }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ product.name }}</span></nav>
+<div class="detail-grid">
+  <div class="detail-media"><img src="{{ product|product_image }}" alt="Ilustração do produto {{ product.name }}" width="480" height="360"></div>
+  <section class="detail-info">
+    <p class="product-tag">{{ product.category.name }} · {{ product.sku }}</p>
+    <h1>{{ product.name }}</h1>
+    <p class="lead">{{ product.description }}</p>
+    <p class="price price-lg">{{ product.price_cents|brl_cents }}</p>
+    <p class="stock stock-{{ product|stock_tone }}"><span class="status-dot" aria-hidden="true"></span>{{ product|stock_label }} · {{ product.stock }} unidade{{ product.stock|pluralize }}</p>
+    {% if product.active %}
+      <form method="post" action="{% url 'loja:cart_add' product.pk %}" class="buy-box">
+        {% csrf_token %}
+        <label for="quantity">Quantidade</label>
+        <div class="qty-row">
+          <input id="quantity" type="number" min="1" step="1" name="quantity" value="1" required inputmode="numeric" aria-describedby="qty-help">
+          <button class="button" type="submit">Adicionar ao carrinho</button>
+        </div>
+        <p id="qty-help" class="small muted">Use números inteiros positivos. A disponibilidade é conferida ao fechar o pedido.</p>
+      </form>
+    {% else %}
+      <div class="alert alert-warning" role="status">Este produto está indisponível e não pode ser adicionado ao carrinho (REQ-CAT-001).</div>
+    {% endif %}
+    <ul class="perks"><li><span aria-hidden="true">🔒</span> Pagamento simulado, sem cobrança real</li><li><span aria-hidden="true">↩</span> Você pode remover itens do carrinho a qualquer momento</li></ul>
+    <p><a href="{% url 'loja:catalog' %}">← Voltar ao catálogo</a></p>
+  </section>
+</div>
+{% endblock %}

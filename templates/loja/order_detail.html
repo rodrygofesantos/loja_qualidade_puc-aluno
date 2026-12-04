@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load money store %}
+{% block title %}Pedido #{{ order.pk }} · Loja Qualidade{% endblock %}
+{% block content %}
+{% include "loja/_store_nav.html" %}
+{% include "loja/_steps.html" with step=3 %}
+<p><a href="{% url 'loja:orders' %}">← Histórico</a></p>
+<p class="eyebrow">{{ order.code_revision }} · {{ order.scenario_code }}</p><h1>Pedido #{{ order.pk }}</h1>
+<div class="grid grid-2">
+  <section class="card"><h2>Resultado</h2><p>Status: <span class="status status-{% if order.status == 'confirmed' %}pass{% else %}fail{% endif %}">{{ order.get_status_display }}</span></p><p>Pagamento simulado: <strong>{{ order.payment_result }}</strong></p><p>Chave: <code>{{ order.idempotency_key }}</code></p><p>Revisão do carrinho: {{ order.cart_revision }}</p></section>
+  <section class="card"><h2>Totais</h2><dl class="totals"><div><dt>Subtotal</dt><dd>{{ order.subtotal_cents|brl_cents }}</dd></div><div><dt>Desconto</dt><dd>− {{ order.discount_cents|brl_cents }}</dd></div><div class="total"><dt>Total</dt><dd>{{ order.total_cents|brl_cents }}</dd></div></dl></section>
+</div>
+<h2 style="margin-top:24px">Itens</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Produto</th><th scope="col">Unitário</th><th scope="col">Quantidade</th><th scope="col">Total</th></tr></thead><tbody>{% for item in order.items.all %}<tr><td><span class="thumb-row"><img src="{{ item.product|product_image }}" alt="" width="48" height="36">{{ item.product_name }}</span></td><td>{{ item.unit_price_cents|brl_cents }}</td><td>{{ item.quantity }}</td><td>{{ item.total_cents|brl_cents }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

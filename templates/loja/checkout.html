@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% load money store %}
+{% block title %}Checkout · Loja Qualidade{% endblock %}
+{% block content %}
+{% include "loja/_store_nav.html" %}
+{% include "loja/_steps.html" with step=2 %}
+<h1>Confirmar pedido</h1>
+<p class="lead">Pagamento simulado: nenhuma cobrança real será feita.</p>
+<div class="cart-layout">
+  <section class="card">
+    <h2>Cliente e pagamento</h2>
+    <form method="post" class="stack checkout-form" novalidate>{% csrf_token %}
+      {% for field in form %}
+        <div class="field{% if field.errors %} field-error{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% for error in field.errors %}<p class="field-msg" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <p class="small muted">A chave de idempotência evita pedidos duplicados se você repetir o envio.</p>
+      <div class="qty-row"><button class="button" type="submit">Executar checkout simulado</button><a class="button button-secondary" href="{% url 'loja:cart' %}">Voltar ao carrinho</a></div>
+    </form>
+    <p class="small">Ainda não tem cliente? <a href="{% url 'loja:customer_new' %}">Cadastrar cliente fictício</a>.</p>
+  </section>
+  <aside class="cart-summary" aria-label="Resumo do pedido">
+    <h2>Seu pedido</h2>
+    <ul class="mini-items">
+      {% for item in cart.items.all %}<li><img src="{{ item.product|product_image }}" alt="" width="56" height="42"><span>{{ item.product.name }} × {{ item.quantity }}</span><strong>{{ item|line_total|brl_cents }}</strong></li>{% endfor %}
+    </ul>
+    {% if totals %}
+    <dl class="totals">
+      <div><dt>Subtotal</dt><dd>{{ totals.subtotal_cents|brl_cents }}</dd></div>
+      <div><dt>Desconto</dt><dd>− {{ totals.discount_cents|brl_cents }}</dd></div>
+      <div class="total"><dt>Total</dt><dd>{{ totals.total_cents|brl_cents }}</dd></div>
+    </dl>
+    {% endif %}
+    <p class="small muted">O servidor revalida total, estoque e pagamento ao confirmar.</p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load money static %}
+{% block title %}Pedidos · Loja Qualidade{% endblock %}
+{% block content %}
+{% include "loja/_store_nav.html" %}
+<p class="eyebrow">Histórico preservado</p><h1>Pedidos simulados</h1>
+{% if orders %}
+<div class="table-wrap"><table><thead><tr><th scope="col">Pedido</th><th scope="col">Cliente</th><th scope="col">Cenário</th><th scope="col">Pagamento</th><th scope="col">Total</th><th scope="col">Quando</th></tr></thead><tbody>
+{% for order in orders %}<tr><td><a href="{% url 'loja:order_detail' order.pk %}">#{{ order.pk }}</a></td><td>{{ order.customer.name }}</td><td>{{ order.scenario_code }}</td><td><span class="status status-{% if order.status == 'confirmed' %}pass{% else %}fail{% endif %}">{{ order.get_status_display }}</span></td><td>{{ order.total_cents|brl_cents }}</td><td>{{ order.created_at|date:"d/m/Y H:i" }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}
+<div class="empty-state"><img src="{% static 'img/produtos/generico.svg' %}" alt="" width="200" height="150"><h2>Nenhum pedido ainda</h2><p>Quando você finalizar uma compra simulada, ela aparecerá aqui.</p><a class="button" href="{% url 'loja:catalog' %}">Ir ao catálogo</a></div>
+{% endif %}
+{% endblock %}
